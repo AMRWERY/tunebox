@@ -26,10 +26,18 @@
       :aria-label="playing ? 'Pause' : 'Play'"
       @click="toggle"
     >
-      <app-icon
-        :name="playing ? 'player-pause-icon' : 'player-play-icon'"
-        class="size-7"
-      />
+      <transition
+        :css="false"
+        mode="out-in"
+        @enter="iconPop.onEnter"
+        @leave="iconPop.onLeave"
+      >
+        <app-icon
+          :key="playing ? 'pause' : 'play'"
+          :name="playing ? 'player-pause-icon' : 'player-play-icon'"
+          class="size-7"
+        />
+      </transition>
     </VButton>
 
     <VButton
@@ -57,6 +65,8 @@
 </template>
 
 <script lang="ts" setup>
+import { iconPop } from "@/lib/motion";
+
 const store = usePlayerStore();
 const { queue: tracks, playing, shuffle, repeat } = storeToRefs(store);
 const { toggle, next, prev, toggleShuffle, cycleRepeat } = store;

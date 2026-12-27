@@ -2,7 +2,7 @@
   <button
     :type="type"
     :disabled="disabled"
-    class="inline-flex cursor-pointer items-center justify-center transition disabled:cursor-not-allowed disabled:opacity-40"
+    class="inline-flex cursor-pointer items-center justify-center transition enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
     :class="[variants[variant], sizes[size], { 'rounded-full': rounded }]"
     :aria-pressed="active === undefined ? undefined : active"
   >

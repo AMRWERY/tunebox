@@ -1,8 +1,9 @@
 <template>
   <dialog
     ref="dialog"
-    class="m-auto w-[calc(100%-1.5rem)] max-w-sm rounded-3xl bg-white p-0 text-slate-800 shadow-2xl ring-1 ring-black/10 backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:bg-gray-900 dark:text-slate-100 dark:ring-white/10"
+    class="v-dialog m-auto w-[calc(100%-1.5rem)] max-w-sm rounded-3xl bg-white p-0 text-slate-800 shadow-2xl ring-1 ring-black/10 dark:bg-gray-900 dark:text-slate-100 dark:ring-white/10"
     :aria-labelledby="titleId"
+    @cancel.prevent="open = false"
     @close="open = false"
     @click.self="open = false"
   >
@@ -27,6 +28,9 @@
 </template>
 
 <script lang="ts" setup>
+import gsap from "gsap";
+import { DURATION, EASE, prefersReducedMotion } from "@/lib/motion";
+
 defineProps<{
   title: string;
   confirmLabel: string;
@@ -44,8 +48,38 @@ watch(
   (isOpen) => {
     const el = dialog.value;
     if (!el) return;
-    if (isOpen && !el.open) el.showModal();
-    else if (!isOpen && el.open) el.close();
+    gsap.killTweensOf(el);
+    if (isOpen && !el.open) {
+      el.showModal();
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 12, scale: 0.97, "--backdrop-o": 0 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          "--backdrop-o": 1,
+          duration: DURATION.panel,
+          ease: EASE.out,
+          clearProps: "opacity,transform,--backdrop-o",
+        },
+      );
+    } else if (!isOpen && el.open) {
+      if (prefersReducedMotion()) return el.close();
+      gsap.to(el, {
+        opacity: 0,
+        y: 8,
+        scale: 0.98,
+        "--backdrop-o": 0,
+        duration: DURATION.standard,
+        ease: EASE.in,
+        onComplete: () => {
+          el.close();
+          gsap.set(el, { clearProps: "opacity,transform,--backdrop-o" });
+        },
+      });
+    }
   },
   { flush: "post" },
 );

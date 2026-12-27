@@ -158,3 +158,9 @@ html.theme-fade *::after {
   transform: translateY(1rem);
   opacity: 0;
 }
+
+/* Dialog backdrop: its strength is tweened by GSAP through --backdrop-o */
+.v-dialog::backdrop {
+  background: rgb(0 0 0 / calc(0.5 * var(--backdrop-o, 1)));
+  backdrop-filter: blur(calc(4px * var(--backdrop-o, 1)));
+}

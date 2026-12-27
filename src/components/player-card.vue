@@ -19,24 +19,31 @@
       />
     </div>
 
-    <div class="mt-6 text-center">
-      <p class="truncate text-xl font-semibold">
-        {{ currentTrack?.name ?? "Nothing playing" }}
-      </p>
-      <p
-        v-if="currentTrack?.artist"
-        class="truncate text-sm text-slate-600 dark:text-slate-300"
-      >
-        {{ currentTrack.artist }}
-      </p>
-      <p class="text-sm text-slate-500 dark:text-slate-400">
-        {{
-          currentTrack
-            ? `Track ${currentIndex + 1} of ${queue.length}`
-            : "Add songs to get started"
-        }}
-      </p>
-    </div>
+    <transition
+      :css="false"
+      mode="out-in"
+      @enter="fadeSwap.onEnter"
+      @leave="fadeSwap.onLeave"
+    >
+      <div :key="currentTrack?.id ?? 'none'" class="mt-6 text-center">
+        <p class="truncate text-xl font-semibold">
+          {{ currentTrack?.name ?? "Nothing playing" }}
+        </p>
+        <p
+          v-if="currentTrack?.artist"
+          class="truncate text-sm text-slate-600 dark:text-slate-300"
+        >
+          {{ currentTrack.artist }}
+        </p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          {{
+            currentTrack
+              ? `Track ${currentIndex + 1} of ${queue.length}`
+              : "Add songs to get started"
+          }}
+        </p>
+      </div>
+    </transition>
 
     <!-- Seek -->
     <div class="mt-5">
@@ -103,6 +110,8 @@
 </template>
 
 <script lang="ts" setup>
+import { fadeSwap } from "@/lib/motion";
+
 const store = usePlayerStore();
 const {
   queue,

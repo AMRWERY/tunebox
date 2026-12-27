@@ -84,39 +84,66 @@
 
     <playlist-toolbar v-if="tracks.length" />
 
-    <div
-      v-if="!tracks.length && !adding"
-      class="mt-3 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-16 text-center text-sm text-slate-500 dark:border-gray-700 dark:text-slate-400"
+    <!-- Keyed by playlist so switching playlists fades and re-staggers the rows. -->
+    <transition
+      :css="false"
+      mode="out-in"
+      @enter="listSwap.onEnter"
+      @leave="listSwap.onLeave"
     >
-      Drop audio files anywhere on this page, or use "Add songs".
-    </div>
+      <div :key="activeId">
+        <div
+          v-if="!tracks.length && !adding"
+          class="mt-3 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-16 text-center text-sm text-slate-500 dark:border-gray-700 dark:text-slate-400"
+        >
+          Drop audio files anywhere on this page, or use "Add songs".
+        </div>
 
-    <ul
-      v-else
-      class="playlist-scroll mt-2 max-h-[55vh] min-h-40 space-y-1 overflow-y-auto pr-1"
-      :aria-busy="adding > 0 || isRemoving"
-    >
-      <template v-for="(track, i) in tracks" :key="track.id">
-        <skeleton-row v-if="removingIds.includes(track.id)" />
-      
-        <playlist-item v-else :track="track" :index="i" />
-      </template>
+        <transition-group
+          v-else
+          ref="list"
+          tag="ul"
+          appear
+          :css="false"
+          @appear="rows.onAppear"
+          @enter="rows.onEnter"
+          @leave="rows.onLeave"
+          class="playlist-scroll relative mt-2 max-h-[55vh] min-h-40 space-y-1 overflow-y-auto pr-1"
+          :aria-busy="adding > 0 || isRemoving"
+        >
+          <template v-for="(track, i) in tracks" :key="track.id">
+            <skeleton-row
+              v-if="removingIds.includes(track.id)"
+              :key="`removing-${track.id}`"
+            />
 
-      <skeleton-row
-        v-for="n in adding"
-        :key="`adding-${n}`"
-        :width="`${55 + ((n * 17) % 35)}%`"
-      />
-    </ul>
+            <playlist-item v-else :key="track.id" :track="track" :index="i" />
+          </template>
+
+          <skeleton-row
+            v-for="n in adding"
+            :key="`adding-${n}`"
+            :width="`${55 + ((n * 17) % 35)}%`"
+          />
+        </transition-group>
+      </div>
+    </transition>
   </section>
 </template>
 
 <script lang="ts" setup>
+import { listSwap, rows, useListFlip } from "@/lib/motion";
+
 const store = usePlayerStore();
 const { tracks, playlists, activeId, adding, isRemoving, removingIds } =
   storeToRefs(store);
 const { addFiles, createPlaylist, renamePlaylist, removePlaylist } = store;
 const toast = useToast();
+
+const list = ref<{ $el: HTMLElement } | null>(null);
+const flip = useListFlip(() => list.value?.$el);
+onBeforeUpdate(flip.snapshot);
+onUpdated(flip.play);
 
 const activeName = computed(
   () => playlists.value.find((p) => p.id === activeId.value)?.name ?? "",
